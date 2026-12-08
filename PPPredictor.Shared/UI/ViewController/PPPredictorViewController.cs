@@ -33,6 +33,7 @@ namespace PPPredictor.UI.ViewController
         private DisplaySessionInfo displaySessionInfo;
         private DisplayPPInfo displayPPInfo;
         private bool _isDataLoading;
+        private string _loadingStatus = string.Empty;
         private bool _isScreenMoving = false;
         private List<Action> _lsPropertyChangedActions = new List<Action>();
 
@@ -65,6 +66,7 @@ namespace PPPredictor.UI.ViewController
             BSMLParser.Instance.Parse(BeatSaberMarkupLanguage.Utilities.GetResourceContent(Assembly.GetExecutingAssembly(), "PPPredictor.Shared.UI.Views.PPPredictorView.bsml"), floatingScreen.gameObject, this);
             ppPredictorMgr.ViewActivated += PpPredictorMgr_ViewActivated;
             ppPredictorMgr.OnDataLoading += PpPredictorMgr_OnDataLoading;
+            ppPredictorMgr.OnLoadingStatus += PpPredictorMgr_OnLoadingStatus;
             ppPredictorMgr.OnDisplayPPInfo += PpPredictorMgr_OnDisplayPPInfo;
             ppPredictorMgr.OnDisplaySessionInfo += PpPredictorMgr_OnDisplaySessionInfo;
             ppPredictorMgr.OnMapPoolRefreshed += PpPredictorMgr_OnMapPoolRefreshed;
@@ -100,7 +102,15 @@ namespace PPPredictor.UI.ViewController
         private void PpPredictorMgr_OnDataLoading(object sender, bool isDataLoading)
         {
             this._isDataLoading = isDataLoading;
+            if (!isDataLoading) _loadingStatus = string.Empty;
             UpdateLoadingDisplay();
+        }
+
+        private void PpPredictorMgr_OnLoadingStatus(object sender, string status)
+        {
+            //Raised from the download thread; Unity objects may only be touched on the main thread.
+            _loadingStatus = status ?? string.Empty;
+            _ = IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(UpdateLoadingDisplay);
         }
 
         internal async void ApplySettings()
@@ -192,7 +202,7 @@ namespace PPPredictor.UI.ViewController
         [UIAction("refresh-profile-clicked")]
         private void RefreshProfileClicked()
         {
-            this.ppPredictorMgr.RefreshCurrentData(10, true);
+            this.ppPredictorMgr.RefreshProfile();
         }
 #pragma warning restore IDE0051 // Remove unused private members
 
@@ -411,6 +421,16 @@ namespace PPPredictor.UI.ViewController
         private bool IsDataLoading
         {
             get => _isDataLoading;
+        }
+        [UIValue("loadingStatus")]
+        private string LoadingStatus
+        {
+            get => _loadingStatus;
+        }
+        [UIValue("isLoadingStatusVisible")]
+        private bool IsLoadingStatusVisible
+        {
+            get => _isDataLoading && !string.IsNullOrEmpty(_loadingStatus);
         }
         [UIValue("isNoDataLoading")]
         private bool IsNoDataLoading
@@ -666,6 +686,8 @@ namespace PPPredictor.UI.ViewController
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsDataLoading)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNoDataLoading)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LoadingStatus)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLoadingStatusVisible)));
         }
 
         private void StartCoroutine(Action methodToExecute)

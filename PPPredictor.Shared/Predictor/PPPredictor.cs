@@ -152,7 +152,14 @@ namespace PPPredictor.Shared.Predictor
         
         public async void DifficultyChanged(PPPBeatMapInfo beatMapInfo)
         {
-            await UpdateCurrentBeatMapInfos(beatMapInfo, null);
+            try
+            {
+                await UpdateCurrentBeatMapInfos(beatMapInfo, null);
+            }
+            catch (Exception ex)
+            {
+                LogException(nameof(DifficultyChanged), ex);
+            }
         }
 
         public async Task UpdateCurrentBeatMapInfos(PPPBeatMapInfo beatMapInfo, Core.DataType.BeatSaberEncapsulation.GameplayModifiers gameplayModifiers)
@@ -368,31 +375,77 @@ namespace PPPredictor.Shared.Predictor
 
         public async void RefreshCurrentData(int fetchLength, bool doPlayerFetch, bool refreshStars = false, bool fetchOnePage = false)
         {
-            await UpdateCurrentAndCheckResetSession(false, doPlayerFetch);
-            IsDataLoading(true);
-            await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, fetchLength, _leaderboardInfo.LargePageSize, fetchOnePage);
-            if (refreshStars) //MapPool change to a pool that has never been selected before;
+            try
             {
-                await UpdateCurrentBeatMapInfos();
+                await UpdateCurrentAndCheckResetSession(false, doPlayerFetch);
+                IsDataLoading(true);
+                try
+                {
+                    await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, fetchLength, _leaderboardInfo.LargePageSize, fetchOnePage);
+                    if (refreshStars) //MapPool change to a pool that has never been selected before;
+                    {
+                        await UpdateCurrentBeatMapInfos();
+                    }
+                    CalculatePP();
+                }
+                finally
+                {
+                    IsDataLoading(false);
+                }
             }
-            CalculatePP();
-            IsDataLoading(false);
+            catch (Exception ex)
+            {
+                LogException(nameof(RefreshCurrentData), ex);
+            }
         }
 
         public async Task UpdateCurrentAndCheckResetSession(bool doResetSession, bool doPlayerFetch)
         {
             IsDataLoading(true);
-            await DisplaySession(doResetSession, doPlayerFetch);
-            IsDataLoading(false);
+            try
+            {
+                await DisplaySession(doResetSession, doPlayerFetch);
+            }
+            catch (Exception ex)
+            {
+                LogException(nameof(UpdateCurrentAndCheckResetSession), ex);
+            }
+            finally
+            {
+                IsDataLoading(false);
+            }
         }
 
         public async void ResetDisplay(bool resetAll)
         {
-            await UpdateCurrentAndCheckResetSession(resetAll, false);
-            IsDataLoading(true);
-            await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, 100, 100);
-            CalculatePP();
-            IsDataLoading(false);
+            try
+            {
+                await UpdateCurrentAndCheckResetSession(resetAll, false);
+                IsDataLoading(true);
+                try
+                {
+                    await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, 100, 100);
+                    CalculatePP();
+                }
+                finally
+                {
+                    IsDataLoading(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogException(nameof(ResetDisplay), ex);
+            }
+        }
+
+        public bool HasCachedScores()
+        {
+            return currentMapPool != null && calculatorInstance.HasCachedScores(leaderboardName, currentMapPool.Id);
+        }
+
+        private void LogException(string method, Exception ex)
+        {
+            PluginBase.ErrorPrint($"PPPredictor {leaderboardName}.{method} failed: {ex}");
         }
 
         public void SetActive(bool setActive, bool hasPoolChanged = false)
@@ -411,8 +464,18 @@ namespace PPPredictor.Shared.Predictor
             if (currentMapPool != null)
             {
                 IsDataLoading(true);
-                await calculatorInstance.UpdateMapPoolDetails(leaderboardName, currentMapPool.Id);
-                IsDataLoading(false);
+                try
+                {
+                    await calculatorInstance.UpdateMapPoolDetails(leaderboardName, currentMapPool.Id);
+                }
+                catch (Exception ex)
+                {
+                    LogException(nameof(UpdateMapPoolDetails), ex);
+                }
+                finally
+                {
+                    IsDataLoading(false);
+                }
             }
         }
 

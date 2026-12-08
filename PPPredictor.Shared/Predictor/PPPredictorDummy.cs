@@ -54,6 +54,15 @@ namespace PPPredictor.Shared.Predictor
             return 0D;
         }
 
+        public bool HasCachedScores()
+
+        {
+
+            return false;
+
+        }
+
+
         public void ChangeGameplayModifiers(Core.DataType.BeatSaberEncapsulation.GameplayModifiers gameplayModifiers)
         {
             return;

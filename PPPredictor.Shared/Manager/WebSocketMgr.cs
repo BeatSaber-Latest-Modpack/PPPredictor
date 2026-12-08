@@ -51,7 +51,7 @@ namespace PPPredictor.Manager
             if (Plugin.ProfileInfo.IsAccSaberEnabled)
             {
 #if !MOCK_WEBSOCKET
-                PPPWebSocket<PPPWsAccSaberData> socket = new PPPWebSocket<PPPWsAccSaberData>("wss://api.accsaber.com/ws/scores", Enums.Leaderboard.AccSaber.ToString());
+                PPPWebSocket<PPPWsAccSaberData> socket = new PPPWebSocket<PPPWsAccSaberData>("wss://api.accsaberreloaded.com/ws/scores", Enums.Leaderboard.AccSaber.ToString());
 #else
                 PPPWebSocket<PPPWsAccSaberData> socket = new PPPWebSocket<PPPWsAccSaberData>("ws://localhost:5080/ws/scores", Enums.Leaderboard.AccSaber.ToString());
 #endif

@@ -32,6 +32,7 @@ namespace PPPredictor.Shared.Manager
 
         public event EventHandler<bool> ViewActivated;
         internal event EventHandler<bool> OnDataLoading;
+        internal event EventHandler<string> OnLoadingStatus;
         internal  event EventHandler<DisplaySessionInfo> OnDisplaySessionInfo;
         internal  event EventHandler<DisplayPPInfo> OnDisplayPPInfo;
         internal  event EventHandler OnMapPoolRefreshed;
@@ -52,7 +53,19 @@ namespace PPPredictor.Shared.Manager
         {
             this._websocketMgr = websocketMgr;
             this._websocketMgr.OnScoreSet += WebsocketMgrOnOnScoreSet;
-            _ = ResetPredictors(true);
+            _ = ResetPredictorsLogged(true);
+        }
+
+        private async Task ResetPredictorsLogged(bool isConstructor)
+        {
+            try
+            {
+                await ResetPredictors(isConstructor);
+            }
+            catch (Exception ex)
+            {
+                PluginBase.ErrorPrint($"PPPredictor ResetPredictors failed: {ex}");
+            }
         }
 
         public abstract List<string> GetEnabledPlugins();
@@ -72,13 +85,16 @@ namespace PPPredictor.Shared.Manager
                 _websocketMgr.CloseScoreWebSockets();
                 CalculatorInstance.OnMessage -= Logging_OnMessage;
             }
+            PluginBase.Log?.Debug("ResetPredictors: loading SongDetails");
             await SetupSongDetails();
+            PluginBase.Log?.Debug("ResetPredictors: creating calculator");
             CalculatorInstance = await CalculatorInstance.CreateAsync(
                 PluginBase.ProfileInfo.ParseToSetting(await PluginBase.Instance.GetPlatformUserId()),
                 PluginBase.ProfileInfo.DctleaderBoardData,
                 (PPPBeatMapInfo beatMapInfo) => ScoreSaberSongCoreLookUp(beatMapInfo)
             );
             CalculatorInstance.OnMessage += Logging_OnMessage;
+            PluginBase.Log?.Debug("ResetPredictors: calculator ready");
             if (PluginBase.ProfileInfo.IsScoreSaberEnabled) _lsPPPredictor.Add(new Shared.Predictor.PPPredictor(Leaderboard.ScoreSaber, CalculatorInstance));
             if (PluginBase.ProfileInfo.IsBeatLeaderEnabled) _lsPPPredictor.Add(new Shared.Predictor.PPPredictor(Leaderboard.BeatLeader, CalculatorInstance));
             if (PluginBase.ProfileInfo.IsHitBloqEnabled) _lsPPPredictor.Add(new Shared.Predictor.PPPredictor(Leaderboard.HitBloq, CalculatorInstance));
@@ -129,6 +145,7 @@ namespace PPPredictor.Shared.Manager
             _websocketMgr.CreateScoreWebSockets();
 
             if (_beatMapInfo != null) await UpdateCurrentBeatMapInfos(_beatMapInfo, _gameplayModifiers);
+            PluginBase.Log?.Debug("ResetPredictors: done");
         }
 
         private void Logging_OnMessage(object sender, LoggingMessage e)
@@ -140,6 +157,9 @@ namespace PPPredictor.Shared.Manager
                     break;
                 case LoggingMessage.LoggingType.DebugNetworkPrint:
                     PluginBase.DebugNetworkPrint(e.message, e.leaderboard);
+                    break;
+                case LoggingMessage.LoggingType.LoadingStatus:
+                    OnLoadingStatus?.Invoke(this, e.message);
                     break;
                 default:
                     return;
@@ -242,6 +262,21 @@ namespace PPPredictor.Shared.Manager
             foreach (var item in _lsPPPredictor)
             {
                 item.RefreshCurrentData(v, doPlayerFetch, refreshStars);
+            }
+        }
+
+        /// <summary>
+        /// Fetch only new scores: the displayed leaderboard is always refreshed, other leaderboards only when
+        /// their scores were already downloaded (never opened ones load when they are selected).
+        /// </summary>
+        public void RefreshProfile()
+        {
+            foreach (var item in _lsPPPredictor)
+            {
+                if (item == _currentPPPredictor || item.HasCachedScores())
+                {
+                    item.RefreshCurrentData(10, true);
+                }
             }
         }
 
