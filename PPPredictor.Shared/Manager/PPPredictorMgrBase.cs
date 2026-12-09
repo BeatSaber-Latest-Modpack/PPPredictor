@@ -26,6 +26,8 @@ namespace PPPredictor.Shared.Manager
         private bool isMapPoolDropDownActive = true;
         private bool isLeaderboardNavigationActive = false;
         private int _loadingCounter = 0;
+        private bool _isFetchingScores = false;
+        private string _fetchProgressPrefix = string.Empty;
 
         private PPPredictor.Core.DataType.BeatSaberEncapsulation.GameplayModifiers _gameplayModifiers = null;
         private PPPBeatMapInfo _beatMapInfo = null;
@@ -36,16 +38,21 @@ namespace PPPredictor.Shared.Manager
         internal  event EventHandler<DisplaySessionInfo> OnDisplaySessionInfo;
         internal  event EventHandler<DisplayPPInfo> OnDisplayPPInfo;
         internal  event EventHandler OnMapPoolRefreshed;
+        internal event EventHandler OnScoreFetchStateChanged;
 
         public IPPPredictor CurrentPPPredictor { get => _currentPPPredictor; }
         public bool IsLeftArrowActive { get => isLeftArrowActive; }
         public bool IsRightArrowActive { get => isRightArrowActive; }
         public bool IsMapPoolDropDownActive { get => isMapPoolDropDownActive; }
         public bool IsLeaderboardNavigationActive { get => isLeaderboardNavigationActive; }
+        public bool IsFetchingScores { get => _isFetchingScores; }
+        public bool NeedsScoreFetch { get => _currentPPPredictor != null && !_currentPPPredictor.AreScoresFetched; }
 
         public WebSocketMgrBase WebsocketMgr { get => _websocketMgr; }
 
         internal static CalculatorInstance CalculatorInstance;
+        //Calculator created by this manager. The static one may already belong to a newer manager after an internal restart.
+        private CalculatorInstance _ownCalculatorInstance;
         
         private float _percentage;
 
@@ -87,12 +94,14 @@ namespace PPPredictor.Shared.Manager
             }
             PluginBase.Log?.Debug("ResetPredictors: loading SongDetails");
             await SetupSongDetails();
+            DisposeCalculator();
             PluginBase.Log?.Debug("ResetPredictors: creating calculator");
             CalculatorInstance = await CalculatorInstance.CreateAsync(
                 PluginBase.ProfileInfo.ParseToSetting(await PluginBase.Instance.GetPlatformUserId()),
                 PluginBase.ProfileInfo.DctleaderBoardData,
                 (PPPBeatMapInfo beatMapInfo) => ScoreSaberSongCoreLookUp(beatMapInfo)
             );
+            _ownCalculatorInstance = CalculatorInstance;
             CalculatorInstance.OnMessage += Logging_OnMessage;
             PluginBase.Log?.Debug("ResetPredictors: calculator ready");
             if (PluginBase.ProfileInfo.IsScoreSaberEnabled) _lsPPPredictor.Add(new Shared.Predictor.PPPredictor(Leaderboard.ScoreSaber, CalculatorInstance));
@@ -148,6 +157,18 @@ namespace PPPredictor.Shared.Manager
             PluginBase.Log?.Debug("ResetPredictors: done");
         }
 
+        /// <summary>
+        /// Stop the calculator of this manager, this cancels a running score download so it does not keep going
+        /// in the background after an internal restart or a settings change.
+        /// </summary>
+        protected void DisposeCalculator()
+        {
+            if (_ownCalculatorInstance == null) return;
+            _ownCalculatorInstance.OnMessage -= Logging_OnMessage;
+            _ownCalculatorInstance.Dispose();
+            _ownCalculatorInstance = null;
+        }
+
         private void Logging_OnMessage(object sender, LoggingMessage e)
         {
             switch (e.loggingType)
@@ -159,7 +180,7 @@ namespace PPPredictor.Shared.Manager
                     PluginBase.DebugNetworkPrint(e.message, e.leaderboard);
                     break;
                 case LoggingMessage.LoggingType.LoadingStatus:
-                    OnLoadingStatus?.Invoke(this, e.message);
+                    OnLoadingStatus?.Invoke(this, $"{_fetchProgressPrefix}{e.message}");
                     break;
                 default:
                     return;
@@ -277,6 +298,45 @@ namespace PPPredictor.Shared.Manager
                 {
                     item.RefreshCurrentData(10, true);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Download the scores of the selected map pool of every leaderboard that was not fetched yet, one after
+        /// the other. Scores are never downloaded automatically for a pool that was not fetched before, the user
+        /// starts it from the UI.
+        /// </summary>
+        public async Task FetchScores()
+        {
+            if (_isFetchingScores || _lsPPPredictor == null) return;
+            _isFetchingScores = true;
+            OnScoreFetchStateChanged?.Invoke(this, EventArgs.Empty);
+            try
+            {
+                List<IPPPredictor> lsToFetch = _lsPPPredictor.Where(x => !x.AreScoresFetched).ToList();
+                CalculatorInstance calculatorInstance = _ownCalculatorInstance;
+                for (int i = 0; i < lsToFetch.Count; i++)
+                {
+                    //Stop when the manager was disposed (internal restart) or the predictors were rebuilt
+                    if (calculatorInstance == null || calculatorInstance.IsDisposed || calculatorInstance != _ownCalculatorInstance) break;
+                    _fetchProgressPrefix = lsToFetch.Count > 1 ? $"({i + 1} / {lsToFetch.Count}) " : string.Empty;
+                    OnLoadingStatus?.Invoke(this, $"{_fetchProgressPrefix}Downloading your {lsToFetch[i].LeaderBoardName} scores.");
+                    try
+                    {
+                        await lsToFetch[i].FetchScores();
+                    }
+                    catch (Exception ex)
+                    {
+                        PluginBase.ErrorPrint($"PPPredictor FetchScores {lsToFetch[i].LeaderBoardName} failed: {ex}");
+                    }
+                }
+            }
+            finally
+            {
+                _fetchProgressPrefix = string.Empty;
+                _isFetchingScores = false;
+                OnScoreFetchStateChanged?.Invoke(this, EventArgs.Empty);
+                OnMapPoolRefreshed?.Invoke(this, null);
             }
         }
 

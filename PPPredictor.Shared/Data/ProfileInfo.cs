@@ -54,6 +54,7 @@ namespace PPPredictor.Shared.Data
         private PPGainCalculationType _ppGainCalculationType;
         internal const int RefetchMapInfoAfterDays = -7;
         private bool _refreshAllLeaderboards = false;
+        private List<string> _fetchedScorePools;
 
         public ProfileInfo()
         {
@@ -90,12 +91,14 @@ namespace PPPredictor.Shared.Data
             LastMaxPercentageSelected = Math.Min((((int)(LastPercentageSelected / 10)) * 10) + 10, 100);
             StreamOverlayPort = "6558";
             _dctleaderBoardData = new Dictionary<string, LeaderboardData>();
+            _fetchedScorePools = new List<string>();
         }
 
         internal void ResetCachedData()
         {
             _refreshAllLeaderboards = true;
             _dctleaderBoardData = new Dictionary<string, LeaderboardData>();
+            _fetchedScorePools = new List<string>();
         }
 
         public float LastPercentageSelected { get => _lastPercentageSelected; set => _lastPercentageSelected = value; }
@@ -137,6 +140,7 @@ namespace PPPredictor.Shared.Data
         public bool IsAccSaberEnabledManual { get => _isAccSaberEnabledManual; set => _isAccSaberEnabledManual = value; }
         public Dictionary<string, LeaderboardData> DctleaderBoardData { get => _dctleaderBoardData; set => _dctleaderBoardData = value; }
         public Dictionary<string, string> MapPoolSelection { get => _mapPoolSelection; set => _mapPoolSelection = value; }
+        public List<string> FetchedScorePools { get => _fetchedScorePools ?? (_fetchedScorePools = new List<string>()); set => _fetchedScorePools = value; }
         [JsonIgnore]
         public bool RefreshAllLeaderboards { get => _refreshAllLeaderboards; set => _refreshAllLeaderboards = value; }
 

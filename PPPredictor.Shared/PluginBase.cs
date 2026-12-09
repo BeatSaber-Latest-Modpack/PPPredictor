@@ -58,7 +58,10 @@ namespace PPPredictor.Shared
         
         public void OnApplicationQuit()
         {
-            ProfileInfoMgr.SaveProfile(ProfileInfo, PPPredictorMgr.CalculatorInstance.GetSaveData());
+            // The calculator is created asynchronously after the menu loads; if the game closes before that,
+            // keep the leaderboard data already in the profile instead of crashing (and losing it).
+            var leaderboardData = PPPredictorMgr.CalculatorInstance?.GetSaveData() ?? ProfileInfo.DctleaderBoardData;
+            ProfileInfoMgr.SaveProfile(ProfileInfo, leaderboardData);
         }
         
         public void OnDisable()

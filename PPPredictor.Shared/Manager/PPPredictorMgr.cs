@@ -62,6 +62,7 @@ namespace PPPredictor.Manager
             }
             _websocketMgr.OnScoreSet -= WebsocketMgrOnOnScoreSet;
             _websocketMgr.Dispose();
+            DisposeCalculator();
         }
     }
 }

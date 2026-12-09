@@ -62,6 +62,13 @@ namespace PPPredictor.Shared.Predictor
 
         }
 
+        public bool AreScoresFetched => true;
+
+        public Task FetchScores()
+        {
+            return Task.CompletedTask;
+        }
+
 
         public void ChangeGameplayModifiers(Core.DataType.BeatSaberEncapsulation.GameplayModifiers gameplayModifiers)
         {

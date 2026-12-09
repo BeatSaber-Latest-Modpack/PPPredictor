@@ -381,7 +381,10 @@ namespace PPPredictor.Shared.Predictor
                 IsDataLoading(true);
                 try
                 {
-                    await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, fetchLength, _leaderboardInfo.LargePageSize, fetchOnePage);
+                    if (AreScoresFetched)
+                    {
+                        await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, fetchLength, _leaderboardInfo.LargePageSize, fetchOnePage);
+                    }
                     if (refreshStars) //MapPool change to a pool that has never been selected before;
                     {
                         await UpdateCurrentBeatMapInfos();
@@ -424,7 +427,10 @@ namespace PPPredictor.Shared.Predictor
                 IsDataLoading(true);
                 try
                 {
-                    await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, 100, 100);
+                    if (AreScoresFetched)
+                    {
+                        await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, 100, 100);
+                    }
                     CalculatePP();
                 }
                 finally
@@ -441,6 +447,43 @@ namespace PPPredictor.Shared.Predictor
         public bool HasCachedScores()
         {
             return currentMapPool != null && calculatorInstance.HasCachedScores(leaderboardName, currentMapPool.Id);
+        }
+
+        private string FetchedScorePoolKey => $"{leaderboardName}|{currentMapPool?.Id}";
+
+        public bool AreScoresFetched
+        {
+            get
+            {
+                if (leaderboardName == Leaderboard.NoLeaderboard || currentMapPool == null) return true;
+                return HasCachedScores() || PluginBase.ProfileInfo.FetchedScorePools.Contains(FetchedScorePoolKey);
+            }
+        }
+
+        public async Task FetchScores()
+        {
+            if (currentMapPool == null) return;
+            IsDataLoading(true);
+            try
+            {
+                await calculatorInstance.GetPlayerScores(leaderboardName, currentMapPool.Id, 10, _leaderboardInfo.LargePageSize);
+                //Download cancelled by an internal restart or a settings change, nothing was saved
+                if (calculatorInstance.IsDisposed) return;
+                if (!PluginBase.ProfileInfo.FetchedScorePools.Contains(FetchedScorePoolKey))
+                {
+                    PluginBase.ProfileInfo.FetchedScorePools.Add(FetchedScorePoolKey);
+                }
+                await DisplaySession(false, true);
+                CalculatePP();
+            }
+            catch (Exception ex)
+            {
+                LogException(nameof(FetchScores), ex);
+            }
+            finally
+            {
+                IsDataLoading(false);
+            }
         }
 
         private void LogException(string method, Exception ex)

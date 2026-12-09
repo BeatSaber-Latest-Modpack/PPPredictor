@@ -1,9 +1,11 @@
 ﻿<vertical vertical-fit='PreferredSize' preferred-width='100' child-align='MiddleLeft' spacing='1.5' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
-  <loading-indicator id='loadingIndicator' preserve-aspect='true' active='~isDataLoading' ignore-layout='true'></loading-indicator>
-  <vertical ignore-layout='true' active='~isLoadingStatusVisible' anchor-pos-y='-14' size-delta-x='56' size-delta-y='10' bg='round-rect-panel' bg-color='#000000DD' pad='1'>
-    <text text='~loadingStatus' align='Center' font-size='3' word-wrapping='true'/>
+  <loading-indicator id='loadingIndicator' preserve-aspect='true' active='~isOverlayLoading' ignore-layout='true'></loading-indicator>
+  <!-- Score download in progress: only the loading circle and the status text -->
+  <vertical active='~isFetchPanelVisible' vertical-fit='PreferredSize' preferred-width='60' bg='panel-top' pad='3' spacing='2'>
+    <loading-indicator preserve-aspect='true' preferred-width='12' preferred-height='12'></loading-indicator>
+    <text text='~fetchStatusText' align='Center' font-size='3.5' word-wrapping='true'/>
   </vertical>
-  <vertical vertical-fit='PreferredSize' preferred-width='60' bg='panel-top' pad-top='1' pad-bottom='1'>
+  <vertical active='~isHeaderVisible' vertical-fit='PreferredSize' preferred-width='60' bg='panel-top' pad-top='1' pad-bottom='1'>
     <horizontal horizontal-fit='PreferredSize' pad-left='0' align='Left' child-align='MiddleLeft' min-height='8'>
       <vertical vertical-fit='PreferredSize' pad-right='1' pad-bottom='1'>
         <image src='~leaderBoardIcon' preserve-aspect='true' preferred-width='4' min-width='4' preferred-height='3' min-height='3' pad-right='10'></image>
@@ -22,7 +24,12 @@
       <button text="→" hover-hint='Next leaderboard' on-click='arrow-next-leaderboard-clicked' min-width='6' pref-height='8' interactable='~isRightArrowActive' active='~isLeaderboardNavigationActive'/>
     </horizontal>
   </vertical>
-  <vertical child-control-height='false' vertical-fit='PreferredSize' bg='panel-top' preferred-width='60' preferred-height='44' pad-top='2'>
+  <!-- Scores were never downloaded for this leaderboard and map pool -->
+  <vertical active='~isFetchPromptVisible' vertical-fit='PreferredSize' preferred-width='60' bg='panel-top' pad='3' spacing='2'>
+    <text text='~fetchPromptText' align='Center' font-size='3.5' word-wrapping='true'/>
+    <button text='Fetch scores' on-click='fetch-scores-clicked' pref-height='8'/>
+  </vertical>
+  <vertical active='~isMainContentVisible' child-control-height='false' vertical-fit='PreferredSize' bg='panel-top' preferred-width='60' preferred-height='44' pad-top='2'>
     <tab-selector tab-tag='tabs' id='tabSelector'/>
 
     <tab tags='tabs' tab-name='PPPredictor'>
