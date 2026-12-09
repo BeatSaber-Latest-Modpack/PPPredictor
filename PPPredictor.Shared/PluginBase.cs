@@ -118,7 +118,7 @@ namespace PPPredictor.Shared
 
         public static void DebugPrint(string text)
         {
-            PluginBase.Log?.Error(text);
+            PluginBase.Log?.Debug(text);
         }
 
         public static void DebugNetworkPrint(string text, Enums.Leaderboard leaderBoard)
