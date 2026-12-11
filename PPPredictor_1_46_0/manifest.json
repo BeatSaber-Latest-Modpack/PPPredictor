@@ -8,6 +8,7 @@
   "gameVersion": "1.47.0",
   "dependsOn": {
     "BSIPA": "^4.3.7",
+    "BS Utils": "^1.14.4",
     "BeatSaberMarkupLanguage": "^1.14.1",
     "SiraUtil": "^3.3.1",
     "SongDetailsCache": "^1.4.0",
