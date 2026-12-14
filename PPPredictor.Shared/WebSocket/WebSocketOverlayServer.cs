@@ -1,4 +1,5 @@
 ﻿using PPPredictor.Shared.Interfaces;
+using System;
 using WebSocketSharp.Server;
 
 namespace PPPredictor.WebSocket
@@ -9,9 +10,17 @@ namespace PPPredictor.WebSocket
 
         public void StartSocket()
         {
-            server = new WebSocketServer($"ws://localhost:{Plugin.ProfileInfo.StreamOverlayPort}");
-            server.AddWebSocketService<PPPreditorWS>("/socket");
-            server.Start();
+            try
+            {
+                server = new WebSocketServer($"ws://localhost:{Plugin.ProfileInfo.StreamOverlayPort}");
+                server.AddWebSocketService<PPPreditorWS>("/socket");
+                server.Start();
+            }
+            catch (Exception ex)
+            {
+                Plugin.ErrorPrint($"Unable to start the stream overlay on port '{Plugin.ProfileInfo.StreamOverlayPort}': {ex.Message}");
+                server = null;
+            }
         }
 
         public void CloseSocket()

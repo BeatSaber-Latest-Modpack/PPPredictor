@@ -306,7 +306,7 @@ namespace PPPredictor.UI.ViewController
             get => Plugin.ProfileInfo.StreamOverlayPort;
             set
             {
-                Plugin.ProfileInfo.StreamOverlayPort = value;
+                if (ushort.TryParse(value, out ushort port) && port > 0) Plugin.ProfileInfo.StreamOverlayPort = port.ToString();
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StreamOverlayPort)));
             }
         }
