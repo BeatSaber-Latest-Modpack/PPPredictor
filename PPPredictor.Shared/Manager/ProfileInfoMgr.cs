@@ -39,7 +39,7 @@ namespace PPPredictor.Utilities
             }
             else
             {
-                Plugin.WarnPrint("Unable to load Profile from file. Creating new Profile.");
+                Plugin.DebugPrint("No Profile file found. Creating new Profile.");
                 info = new ProfileInfo();
                 info.RefreshAllLeaderboards = true;
             }
