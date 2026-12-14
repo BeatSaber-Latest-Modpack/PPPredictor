@@ -21,7 +21,11 @@ namespace PPPredictor.Converter
         {
             return new Core.DataType.BeatSaberEncapsulation.BeatmapKey
             {
+#if BS_1_46_0
+                serializedName = beatmapKey.characteristic.SerializedName(),
+#else
                 serializedName = beatmapKey.beatmapCharacteristic.serializedName,
+#endif
                 difficulty = GetBeatMapKeyDifficulty(beatmapKey.difficulty)
             };
         }
