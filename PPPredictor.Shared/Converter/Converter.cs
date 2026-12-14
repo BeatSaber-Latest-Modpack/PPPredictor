@@ -1,4 +1,7 @@
 ﻿using JetBrains.Annotations;
+using System;
+using System.Linq;
+using System.Reflection;
 using PPPredictor.Core.DataType;
 using UnityEngine;
 using PPPredictor.Shared.Data;
@@ -76,7 +79,42 @@ namespace PPPredictor.Converter
                 energyType = GetEnergyType(gameplayModifiers.energyType),
                 strictAngles = gameplayModifiers.strictAngles,
                 zenMode = gameplayModifiers.zenMode,
+                betterFasterSong = GetCustomModifierState("BFS"),
+                betterSuperFast = GetCustomModifierState("BSF"),
             };
+        }
+
+        private static MethodInfo _hasModifierWithId;
+        private static MethodInfo _getModifierState;
+
+        /// <summary>
+        /// </summary>
+        private static bool GetCustomModifierState(string id)
+        {
+            try
+            {
+                if (_getModifierState == null)
+                {
+                    Type modifiersManager = AppDomain.CurrentDomain.GetAssemblies()
+                        .FirstOrDefault(a => a.GetName().Name == "ModifiersCore")
+                        ?.GetType("ModifiersCore.ModifiersManager");
+                    if (modifiersManager == null) return false;
+                    _hasModifierWithId = modifiersManager.GetMethod("HasModifierWithId", new[] { typeof(string) });
+                    _getModifierState = modifiersManager.GetMethod("GetModifierState", new[] { typeof(string) });
+                    if (_hasModifierWithId == null || _getModifierState == null)
+                    {
+                        _getModifierState = null;
+                        return false;
+                    }
+                }
+                return (bool)_hasModifierWithId.Invoke(null, new object[] { id })
+                    && (bool)_getModifierState.Invoke(null, new object[] { id });
+            }
+            catch (Exception ex)
+            {
+                Plugin.WarnPrint($"Could not read custom modifier {id}: {ex.Message}");
+                return false;
+            }
         }
 
         private Core.DataType.BeatSaberEncapsulation.GameplayModifiers.SongSpeed GetSongSpeed(GameplayModifiers.SongSpeed speed)
