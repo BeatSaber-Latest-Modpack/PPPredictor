@@ -58,7 +58,8 @@ namespace PPPredictor.Shared
         
         public void OnApplicationQuit()
         {
-            ProfileInfoMgr.SaveProfile(ProfileInfo, PPPredictorMgr.CalculatorInstance.GetSaveData());
+            var leaderboardData = PPPredictorMgr.CalculatorInstance?.GetSaveData() ?? ProfileInfo.DctleaderBoardData;
+            ProfileInfoMgr.SaveProfile(ProfileInfo, leaderboardData);
         }
         
         public void OnDisable()
