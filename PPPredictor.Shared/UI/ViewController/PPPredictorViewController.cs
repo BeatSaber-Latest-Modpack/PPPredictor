@@ -192,7 +192,7 @@ namespace PPPredictor.UI.ViewController
         [UIAction("refresh-profile-clicked")]
         private void RefreshProfileClicked()
         {
-            this.ppPredictorMgr.RefreshCurrentData(10, true);
+            this.ppPredictorMgr.RefreshProfile();
         }
 #pragma warning restore IDE0051 // Remove unused private members
 

@@ -438,6 +438,11 @@ namespace PPPredictor.Shared.Predictor
             }
         }
 
+        public bool HasCachedScores()
+        {
+            return currentMapPool != null && calculatorInstance.HasCachedScores(leaderboardName, currentMapPool.Id);
+        }
+
         private void LogException(string method, Exception ex)
         {
             PluginBase.ErrorPrint($"PPPredictor {leaderboardName}.{method} failed: {ex}");

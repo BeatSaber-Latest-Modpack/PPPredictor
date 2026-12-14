@@ -263,6 +263,17 @@ namespace PPPredictor.Shared.Manager
 
         /// <summary>
         /// </summary>
+        public void RefreshProfile()
+        {
+            foreach (var item in _lsPPPredictor)
+            {
+                if (item == _currentPPPredictor || item.HasCachedScores())
+                {
+                    item.RefreshCurrentData(10, true);
+                }
+            }
+        }
+
         public void SetPercentage(float percentage)
         {
             _percentage = percentage;

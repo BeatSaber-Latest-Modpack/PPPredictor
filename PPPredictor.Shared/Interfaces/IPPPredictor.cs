@@ -16,6 +16,7 @@ namespace PPPredictor.Shared.Interfaces
         Task UpdateCurrentAndCheckResetSession(bool doResetSession, bool doPlayerFetch);
         void ScoreSet(PPPScoreSetData data);
         void RefreshCurrentData(int fetchLength, bool doPlayerFetch, bool refreshStars = false, bool fetchOnePage = false);
+        bool HasCachedScores();
         void ResetDisplay(bool resetAll);
         double CalculatePPatPercentage(double percentage, PPPBeatMapInfo beatMapInfo, bool levelFailed = false, bool levelPaused = false);
         double CalculateMaxPP();
