@@ -87,6 +87,7 @@ namespace PPPredictor.Manager
 
         private void OnLevelSelectionActivated(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
         {
+            DidChangeGameplayModifiersEvent();
             this.ppPredictorMgr.ActivateView(IsNormalMainMenu());
         }
         private void OnLevelSelectionDeactivated(bool removedFromHierarchy, bool screenSystemDisabling)
