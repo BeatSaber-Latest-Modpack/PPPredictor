@@ -101,20 +101,28 @@ namespace PPPredictor.Shared.Data
             _fetchedScorePools = new List<string>();
         }
 
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public float LastPercentageSelected { get => _lastPercentageSelected; set => _lastPercentageSelected = value; }
         public SVector3 Position { get => _position; set => _position = value; }
         public SVector3 EulerAngles { get => _eulerAngles; set => _eulerAngles = value; }
         public bool DisplaySessionValues { get => _displaySessionValues; set => _displaySessionValues = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public int ResetSessionHours { get => _resetSessionHours; set => _resetSessionHours = value; }
         public DateTime LastSessionReset { get => _lastSessionReset; set => _lastSessionReset = value; }
         public string LastLeaderBoardSelected { get => _lastLeaderBoardSelected; set => _lastLeaderBoardSelected = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public CounterScoringType CounterScoringType { get => _counterScoringType; set => _counterScoringType = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool CounterHighlightTargetPercentage { get => _counterHighlightTargetPercentage; set => _counterHighlightTargetPercentage = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool CounterHideWhenUnranked { get => _counterHideWhenUnranked; set => _counterHideWhenUnranked = value; }
         public string AcknowledgedVersion { get => acknowledgedVersion; set => acknowledgedVersion = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool CounterUseIcons { get => _counterUseIcons; set => _counterUseIcons = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool CounterUseCustomMapPoolIcons { get => _counterUseCustomMapPoolIcons; set => _counterUseCustomMapPoolIcons = value; }
         public DateTime DtLastVersionCheck { get => _dtLastVersionCheck; set => _dtLastVersionCheck = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool IsVersionCheckEnabled { get => _isVersionCheckEnabled; set => _isVersionCheckEnabled = value; }
         [JsonIgnore]
         public bool IsScoreSaberEnabled { get => _isScoreSaberEnabled; set => _isScoreSaberEnabled = value; }
@@ -126,14 +134,20 @@ namespace PPPredictor.Shared.Data
         public bool IsAccSaberEnabled { get => _isAccSaberEnabled; set => _isAccSaberEnabled = value; }
         [JsonIgnore]
         public bool IsAccSaberModPresent { get => _isAccSaberModPresent; set => _isAccSaberModPresent = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public PPGainCalculationType PpGainCalculationType { get => _ppGainCalculationType; set => _ppGainCalculationType = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public int RawPPLossHighlightThreshold { get => _rawPPLossHighlightThreshold; set => _rawPPLossHighlightThreshold = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public CounterDisplayType CounterDisplayType { get => _counterDisplayType; set => _counterDisplayType = value; }
         public int ProfileInfoVersion { get => _profileInfoVersion; set => _profileInfoVersion = value; }
         public int SelectedTab { get => _selectedTab; set => _selectedTab = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public MapPoolSorting HitbloqMapPoolSorting { get => _hitbloqMapPoolSorting; set => _hitbloqMapPoolSorting = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public bool IsPredictorSwitchBySyncUrlEnabled { get => _isPredictorSwitchBySyncUrlEnabled; set => _isPredictorSwitchBySyncUrlEnabled = value; }
         public bool IsCounterGainSilentModeEnabled { get => _isCounterGainSilentModeEnabled; set => _isCounterGainSilentModeEnabled = value; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
         public float LastMinPercentageSelected { get => _lastMinPercentageSelected; set => _lastMinPercentageSelected = value; }
         public float LastMaxPercentageSelected { get => _lastMaxPercentageSelected; set => _lastMaxPercentageSelected = value; }
         public string StreamOverlayPort { get => _streamOverlayPort; set => _streamOverlayPort = value; }
