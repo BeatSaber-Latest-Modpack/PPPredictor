@@ -33,6 +33,7 @@ namespace PPPredictor.UI.ViewController
         private DisplaySessionInfo displaySessionInfo;
         private DisplayPPInfo displayPPInfo;
         private bool _isDataLoading;
+        private string _loadingStatus = string.Empty;
         private bool _isScreenMoving = false;
         private List<Action> _lsPropertyChangedActions = new List<Action>();
 
@@ -65,9 +66,16 @@ namespace PPPredictor.UI.ViewController
             BSMLParser.Instance.Parse(BeatSaberMarkupLanguage.Utilities.GetResourceContent(Assembly.GetExecutingAssembly(), "PPPredictor.Shared.UI.Views.PPPredictorView.bsml"), floatingScreen.gameObject, this);
             ppPredictorMgr.ViewActivated += PpPredictorMgr_ViewActivated;
             ppPredictorMgr.OnDataLoading += PpPredictorMgr_OnDataLoading;
+            ppPredictorMgr.OnLoadingStatus += PpPredictorMgr_OnLoadingStatus;
             ppPredictorMgr.OnDisplayPPInfo += PpPredictorMgr_OnDisplayPPInfo;
             ppPredictorMgr.OnDisplaySessionInfo += PpPredictorMgr_OnDisplaySessionInfo;
             ppPredictorMgr.OnMapPoolRefreshed += PpPredictorMgr_OnMapPoolRefreshed;
+            ppPredictorMgr.OnScoreFetchStateChanged += PpPredictorMgr_OnScoreFetchStateChanged;
+        }
+
+        private void PpPredictorMgr_OnScoreFetchStateChanged(object sender, EventArgs e)
+        {
+            UpdateLoadingDisplay();
         }
 
         private async void SetupHandleTexture()
@@ -100,7 +108,14 @@ namespace PPPredictor.UI.ViewController
         private void PpPredictorMgr_OnDataLoading(object sender, bool isDataLoading)
         {
             this._isDataLoading = isDataLoading;
+            if (!isDataLoading) _loadingStatus = string.Empty;
             UpdateLoadingDisplay();
+        }
+
+        private void PpPredictorMgr_OnLoadingStatus(object sender, string status)
+        {
+            _loadingStatus = status ?? string.Empty;
+            _ = IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(UpdateLoadingDisplay);
         }
 
         internal async void ApplySettings()
@@ -240,6 +255,13 @@ namespace PPPredictor.UI.ViewController
             Process.Start(githubUrl);
             bsmlParserParams.EmitEvent("close-update-display-modal");
             bsmlParserParams.EmitEvent("show-github-notification");
+        }
+#pragma warning restore IDE0051 // Remove unused private members
+#pragma warning disable IDE0051 // Remove unused private members
+        [UIAction("fetch-scores-clicked")]
+        private async void FetchScoresClicked()
+        {
+            await this.ppPredictorMgr.FetchScores();
         }
 #pragma warning restore IDE0051 // Remove unused private members
 #pragma warning disable IDE0051 // Remove unused private members
@@ -412,6 +434,51 @@ namespace PPPredictor.UI.ViewController
         {
             get => _isDataLoading;
         }
+        [UIValue("loadingStatus")]
+        private string LoadingStatus
+        {
+            get => _loadingStatus;
+        }
+        [UIValue("isLoadingStatusVisible")]
+        private bool IsLoadingStatusVisible
+        {
+            get => _isDataLoading && !string.IsNullOrEmpty(_loadingStatus);
+        }
+        [UIValue("isOverlayLoading")]
+        private bool IsOverlayLoading
+        {
+            get => _isDataLoading && IsMainContentVisible;
+        }
+        [UIValue("isFetchPanelVisible")]
+        private bool IsFetchPanelVisible
+        {
+            get => this.ppPredictorMgr.IsFetchingScores || IsLoadingStatusVisible;
+        }
+        [UIValue("isFetchPromptVisible")]
+        private bool IsFetchPromptVisible
+        {
+            get => !IsFetchPanelVisible && this.ppPredictorMgr.NeedsScoreFetch;
+        }
+        [UIValue("isHeaderVisible")]
+        private bool IsHeaderVisible
+        {
+            get => !IsFetchPanelVisible;
+        }
+        [UIValue("isMainContentVisible")]
+        private bool IsMainContentVisible
+        {
+            get => !IsFetchPanelVisible && !this.ppPredictorMgr.NeedsScoreFetch;
+        }
+        [UIValue("fetchPromptText")]
+        private string FetchPromptText
+        {
+            get => "Press the button below to fetch your scores for all leaderboards and use PPPredictor.";
+        }
+        [UIValue("fetchStatusText")]
+        private string FetchStatusText
+        {
+            get => string.IsNullOrEmpty(_loadingStatus) ? "Fetching your scores. This can take a few minutes." : _loadingStatus;
+        }
         [UIValue("isNoDataLoading")]
         private bool IsNoDataLoading
         {
@@ -483,6 +550,7 @@ namespace PPPredictor.UI.ViewController
             {
                 this.ppPredictorMgr.CurrentPPPredictor.CurrentMapPool = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentMapPool)));
+                UpdateLoadingDisplay();
             }
         }
         #endregion
@@ -656,6 +724,7 @@ namespace PPPredictor.UI.ViewController
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsRightArrowActive)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLeaderboardNavigationActive)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsMapPoolDropDownActive)));
+            UpdateFetchDisplayInternal();
         }
 
         private void UpdateLoadingDisplay()
@@ -666,6 +735,20 @@ namespace PPPredictor.UI.ViewController
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsDataLoading)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNoDataLoading)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LoadingStatus)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLoadingStatusVisible)));
+            UpdateFetchDisplayInternal();
+        }
+
+        private void UpdateFetchDisplayInternal()
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOverlayLoading)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFetchPanelVisible)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFetchPromptVisible)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsHeaderVisible)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsMainContentVisible)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FetchPromptText)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FetchStatusText)));
         }
 
         private void StartCoroutine(Action methodToExecute)
