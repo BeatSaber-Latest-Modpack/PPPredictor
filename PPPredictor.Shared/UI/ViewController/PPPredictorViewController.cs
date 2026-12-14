@@ -135,6 +135,13 @@ namespace PPPredictor.UI.ViewController
         {
             floatingScreen.HandleReleased -= OnScreenHandleReleased;
             ppPredictorMgr.ViewActivated -= PpPredictorMgr_ViewActivated;
+            ppPredictorMgr.OnDataLoading -= PpPredictorMgr_OnDataLoading;
+            ppPredictorMgr.OnLoadingStatus -= PpPredictorMgr_OnLoadingStatus;
+            ppPredictorMgr.OnDisplayPPInfo -= PpPredictorMgr_OnDisplayPPInfo;
+            ppPredictorMgr.OnDisplaySessionInfo -= PpPredictorMgr_OnDisplaySessionInfo;
+            ppPredictorMgr.OnMapPoolRefreshed -= PpPredictorMgr_OnMapPoolRefreshed;
+            ppPredictorMgr.OnScoreFetchStateChanged -= PpPredictorMgr_OnScoreFetchStateChanged;
+            _lsPropertyChangedActions.Clear();
             if (tabSelector) tabSelector.TextSegmentedControl.didSelectCellEvent -= OnSelectedCellEventChanged;
             Plugin.pppViewController = null;
         }
@@ -774,6 +781,7 @@ namespace PPPredictor.UI.ViewController
 
         private void UpdateAllDisplay()
         {
+            if (floatingScreen == null || dropDownMapPools == null) return;
             UpdateMapPoolChoices();
             UpdateLeaderBoardDisplay();
             UpdateSessionDisplay();
