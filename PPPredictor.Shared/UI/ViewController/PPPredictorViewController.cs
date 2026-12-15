@@ -760,6 +760,12 @@ namespace PPPredictor.UI.ViewController
 
         private void StartCoroutine(Action methodToExecute)
         {
+            // Delayed refreshes (e.g. HitBloq after a score) run on a background thread, where Unity objects can't be used
+            if (!IPA.Utilities.UnityGame.OnMainThread)
+            {
+                _ = IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => StartCoroutine(methodToExecute));
+                return;
+            }
             if (floatingScreen != null && floatingScreen.isActiveAndEnabled)
             {
                 //Plugin.DebugPrint($"Executing Action {methodToExecute.Method.Name}");
