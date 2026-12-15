@@ -26,6 +26,8 @@ namespace PPPredictor.WebSocket
         public void CloseSocket()
         {
             server?.Stop();
+            // Sending to a stopped server throws, and closing the game during a map still sends the end of the song
+            server = null;
         }
 
         public void SendData(string s)
